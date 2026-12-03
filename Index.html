@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mandarin Quest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:linear-gradient(135deg,#7138db,#2563eb);border-radius:0 0 25px 25px}
+header small{opacity:.8}
+h1{margin:8px 0;font-size:27px}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:18px;margin-bottom:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:#94a3b8;font-size:13px}
+.progress{height:9px;background:#334155;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#a78bfa;width:0%;transition:.3s}
+button{border:0;border-radius:12px;padding:14px;background:#7c3aed;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+button:active{transform:scale(.98)}
+button.secondary{background:#334155}
+button.answer{display:block;width:100%;text-align:left;margin:10px 0;background:#334155}
+button.answer:disabled{opacity:1}
+button.correct{background:#15803d}
+button.wrong{background:#b91c1c}
+.big{font-size:48px;text-align:center;margin:15px}
+.center{text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:15px}
+.tabs button{flex:1;padding:12px 5px;background:#334155}
+.tabs button.active{background:#7c3aed}
+.hidden{display:none}
+.word{font-size:34px;font-weight:bold}
+.pinyin{color:#c4b5fd;font-size:19px;margin:8px}
+.meaning{font-size:18px}
+#feedback{min-height:28px;margin:12px 0;font-weight:bold}
+footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<small>你的中文冒险 · PETUALANGAN MANDARINMU</small>
+<h1>🀄 Mandarin Quest</h1>
+<p>Belajar sedikit setiap hari!</p>
+</header>
+
+<main>
+<div class="card">
+<div class="row">
+<div><b>⭐ <span id="xp">0</span> XP</b><div class="muted">Level <span id="level">1</span></div></div>
+<div class="center">🔥 <b id="daily">0</b>/5<div class="muted">Target hari ini</div></div>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<div class="muted" id="goalText">Ayo selesaikan 5 soal hari ini!</div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="showTab('learn',this)">📚 Belajar</button>
+<button onclick="showTab('quiz',this)">🎮 Game</button>
+<button onclick="showTab('words',this)">📝 Kamus</button>
+</div>
+
+<section id="learn">
+<div class="card center">
+<div class="muted">KOSAKATA HARI INI</div>
+<div class="big" id="hanzi">你好</div>
+<div class="pinyin" id="pinyin">Nǐ hǎo</div>
+<div class="meaning" id="meaning">Halo</div>
+<br>
+<button onclick="speakCurrent()">🔊 Dengarkan</button>
+<div class="row" style="margin-top:20px">
+<button class="secondary" onclick="previousWord()">← Sebelumnya</button>
+<button onclick="nextWord()">Berikutnya →</button>
+</div>
+</div>
+<div class="card">
+<b>💡 Tips belajar</b>
+<p class="muted">Perhatikan bentuk huruf Hanzi, baca Pinyin, lalu dengarkan pengucapannya. Ulangi beberapa kali!</p>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="card">
+<div class="row">
+<b>🎯 Tebak arti kata</b>
+<span class="muted" id="questionNumber">Soal 1/5</span>
+</div>
+<div class="center">
+<div class="big" id="quizHanzi">你好</div>
+<div class="pinyin" id="quizPinyin">Nǐ hǎo</div>
+<button class="secondary" onclick="speakQuiz()">🔊 Suara</button>
+</div>
+<p>Pilih arti yang benar:</p>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button id="nextQuestion" class="hidden" onclick="nextQuestion()">Lanjut →</button>
+</div>
+</section>
+
+<section id="words" class="hidden">
+<div class="card">
+<b>📖 Kamus Mandarin Dasar</b>
+<p class="muted">Tekan tombol suara untuk mendengarkan.</p>
+<div id="dictionary"></div>
+</div>
+</section>
+</main>
+
+<footer>Mandarin Quest · Belajar bersama setiap hari ❤️</footer>
+
+<script>
+const words=[
+{h:"你好",p:"Nǐ hǎo",m:"Halo"},
+{h:"谢谢",p:"Xièxie",m:"Terima kasih"},
+{h:"再见",p:"Zàijiàn",m:"Sampai jumpa"},
+{h:"早上好",p:"Zǎoshang hǎo",m:"Selamat pagi"},
+{h:"晚上好",p:"Wǎnshang hǎo",m:"Selamat malam"},
+{h:"我",p:"Wǒ",m:"Saya"},
+{h:"你",p:"Nǐ",m:"Kamu"},
+{h:"他",p:"Tā",m:"Dia (laki-laki)"},
+{h:"妈妈",p:"Māma",m:"Ibu"},
+{h:"爸爸",p:"Bàba",m:"Ayah"},
+{h:"水",p:"Shuǐ",m:"Air"},
+{h:"饭",p:"Fàn",m:"Nasi / makanan"},
+{h:"吃",p:"Chī",m:"Makan"},
+{h:"喝",p:"Hē",m:"Minum"},
+{h:"爱",p:"Ài",m:"Cinta"},
+{h:"一",p:"Yī",m:"Satu"},
+{h:"二",p:"Èr",m:"Dua"},
+{h:"三",p:"Sān",m:"Tiga"},
+{h:"四",p:"Sì",m:"Empat"},
+{h:"五",p:"Wǔ",m:"Lima"},
+{h:"好",p:"Hǎo",m:"Baik"},
+{h:"不",p:"Bù",m:"Tidak"},
+{h:"是",p:"Shì",m:"Adalah / iya"},
+{h:"朋友",p:"Péngyou",m:"Teman"},
+{h:"家",p:"Jiā",m:"Rumah / keluarga"}
+];
+
+let index=0,questions=[],qIndex=0,answered=false;
+let today=new Date().toLocaleDateString('en-CA');
+let saved={};
+try{saved=JSON.parse(localStorage.getItem('mandarinQuest')||'{}')}catch(e){}
+if(saved.date!==today){saved.date=today;saved.daily=0}
+saved.xp=saved.xp||0;
+saved.daily=saved.daily||0;
+
+function save(){
+localStorage.setItem('mandarinQuest',JSON.stringify(saved));
+updateStats();
+}
+function updateStats(){
+document.getElementById('xp').textContent=saved.xp;
+document.getElementById('level').textContent=Math.floor(saved.xp/50)+1;
+document.getElementById('daily').textContent=Math.min(saved.daily,5);
+document.getElementById('bar').style.width=Math.min(saved.daily/5*100,100)+'%';
+document.getElementById('goalText').textContent=saved.daily>=5?'🎉 Target harian tercapai! Hebat!':'Selesaikan '+(5-Math.min(saved.daily,5))+' soal lagi!';
+}
+function speak(text){
+if(!('speechSynthesis' in window)){alert('Browser tidak mendukung suara.');return}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(text);
+u.lang='zh-CN';u.rate=.8;
+speechSynthesis.speak(u);
+}
+function speakCurrent(){speak(words[index].h)}
+function speakQuiz(){speak(questions[qIndex].h)}
+function showWord(){
+let w=words[index];
+hanzi.textContent=w.h;
+pinyin.textContent=w.p;
+meaning.textContent=w.m;
+}
+function nextWord(){index=(index+1)%words.length;showWord()}
+function previousWord(){index=(index-1+words.length)%words.length;showWord()}
+
+function showTab(tab,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(tab).classList.remove('hidden');
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+if(tab==='words')renderDictionary();
+if(tab==='quiz'&&questions.length===0)startQuiz();
+}
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startQuiz(){
+questions=shuffle(words).slice(0,5);
+qIndex=0;
+showQuestion();
+}
+function showQuestion(){
+answered=false;
+let w=questions[qIndex];
+quizHanzi.textContent=w.h;
+quizPinyin.textContent=w.p;
+questionNumber.textContent='Soal '+(qIndex+1)+'/5';
+feedback.textContent='';
+nextQuestion.classList.add('hidden');
+let choices=shuffle([w,...shuffle(words.filter(x=>x!==w)).slice(0,3)]);
+answers.innerHTML='';
+choices.forEach(c=>{
+let b=document.createElement('button');
+b.className='answer';
+b.textContent=c.m;
+b.onclick=()=>checkAnswer(b,c===w);
+answers.appendChild(b);
+});
+}
+function checkAnswer(btn,correct){
+if(answered)return;
+answered=true;
+document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);
+if(correct){
+btn.classList.add('correct');
+feedback.textContent='🎉 Benar! +10 XP';
+saved.xp+=10;
+saved.daily++;
+}else{
+btn.classList.add('wrong');
+feedback.textContent='Belum tepat. Jawaban: '+questions[qIndex].m;
+document.querySelectorAll('#answers button').forEach(b=>{
+if(b.textContent===questions[qIndex].m)b.classList.add('correct');
+});
+}
+save();
+nextQuestion.classList.remove('hidden');
+nextQuestion.textContent=qIndex===4?'Lihat hasil →':'Lanjut →';
+}
+function nextQuestion(){
+if(qIndex<4){qIndex++;showQuestion();}
+else{
+quiz.innerHTML='<div class="card center"><div class="big">🏆</div><h2>Hebat! Sesi selesai!</h2><p>Kamu sudah menyelesaikan 5 soal.</p><p>Total XP: '+saved.xp+'</p><button onclick="restartQuiz()">Main lagi</button></div>';
+}
+}
+function restartQuiz(){
+quiz.innerHTML='<div class="card"><div class="row"><b>🎯 Tebak arti kata</b><span id="questionNumber">Soal 1/5</span></div><div class="center"><div class="big" id="quizHanzi"></div><div class="pinyin" id="quizPinyin"></div><button class="secondary" onclick="speakQuiz()">🔊 Suara</button></div><p>Pilih arti yang benar:</p><div id="answers"></div><div id="feedback"></div><button id="nextQuestion" class="hidden" onclick="nextQuestion()">Lanjut →</button></div>';
+startQuiz();
+}
+function renderDictionary(){
+dictionary.innerHTML='';
+words.forEach(w=>{
+let d=document.createElement('div');
+d.className='row';
+d.style.padding='12px 0';
+d.style.borderBottom='1px solid #334155';
+let info=document.createElement('div');
+info.innerHTML='<b style="font-size:23px">'+w.h+'</b><div class="muted">'+w.p+' · '+w.m+'</div>';
+let b=document.createElement('button');
+b.textContent='🔊';
+b.onclick=()=>speak(w.h);
+d.append(info,b);
+dictionary.appendChild(d);
+});
+}
+showWord();
+updateStats();
+</script>
+</body>
+</html>
