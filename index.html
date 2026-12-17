@@ -253,7 +253,7 @@ function nextQuestion(){
     document.getElementById('quiz').innerHTML=
     '<div class="card center"><div class="big">🏆</div><h2>Hebat! Sesi selesai!</h2><p>Kamu sudah menyelesaikan 5 soal.</p><p>Total XP: '+saved.xp+'</p><button onclick="restartQuiz()">Main lagi</button></div>';
   }
-
+}
 function restartQuiz(){
   document.getElementById('quiz').innerHTML=
   '<div class="card"><div class="row"><b>🎯 Tebak arti kata</b><span id="questionNumber">Soal 1/5</span></div><div class="center"><div class="big" id="quizHanzi"></div><div class="pinyin" id="quizPinyin"></div><button class="secondary" onclick="speakQuiz()">🔊 Suara</button></div><p>Pilih arti yang benar:</p><div id="answers"></div><div id="feedback"></div><button id="nextBtn" class="hidden" onclick="nextQuestion()">Lanjut →</button></div>';
