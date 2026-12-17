@@ -190,23 +190,39 @@ questions=shuffle(words).slice(0,5);
 qIndex=0;
 showQuestion();
 }
+
 function showQuestion(){
-answered=false;
-let w=questions[qIndex];
-quizHanzi.textContent=w.h;
-quizPinyin.textContent=w.p;
-questionNumber.textContent='Soal '+(qIndex+1)+'/5';
-feedback.textContent='';
-nextQuestion.classList.add('hidden');
-let choices=shuffle([w,...shuffle(words.filter(x=>x!==w)).slice(0,3)]);
-answers.innerHTML='';
-choices.forEach(c=>{
-let b=document.createElement('button');
-b.className='answer';
-b.textContent=c.m;
-b.onclick=()=>checkAnswer(b,c===w);
-answers.appendChild(b);
-});
+  answered = false;
+
+  const w = questions[qIndex];
+
+  document.getElementById('quizHanzi').textContent = w.h;
+  document.getElementById('quizPinyin').textContent = w.p;
+  document.getElementById('questionNumber').textContent =
+    'Soal ' + (qIndex + 1) + '/5';
+
+  const feedbackEl = document.getElementById('feedback');
+  const nextBtn = document.getElementById('nextQuestion');
+  const answersEl = document.getElementById('answers');
+
+  feedbackEl.textContent = '';
+  nextBtn.classList.add('hidden');
+  answersEl.innerHTML = '';
+
+  const choices = shuffle([
+    w,
+    ...shuffle(words.filter(x => x !== w)).slice(0, 3)
+  ]);
+
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'answer';
+    btn.textContent = c.m;
+
+    btn.onclick = () => checkAnswer(btn, c === w);
+
+    answersEl.appendChild(btn);
+  });
 }
 function checkAnswer(btn,correct){
 if(answered)return;
