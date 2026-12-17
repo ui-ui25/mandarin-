@@ -94,7 +94,7 @@ footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
 <p>Pilih arti yang benar:</p>
 <div id="answers"></div>
 <div id="feedback"></div>
-<button id="nextQuestion" class="hidden" onclick="nextQuestion()">Lanjut →</button>
+<button id="nextBtn" class="hidden" onclick="nextQuestion()">Lanjut →</button>
 </div>
 </section>
 
@@ -202,7 +202,7 @@ function showQuestion(){
     'Soal ' + (qIndex + 1) + '/5';
 
   const feedbackEl = document.getElementById('feedback');
-  const nextBtn = document.getElementById('nextQuestion');
+  const nextBtn = document.getElementById('nextBtn');
   const answersEl = document.getElementById('answers');
 
   feedbackEl.textContent = '';
@@ -241,19 +241,23 @@ if(b.textContent===questions[qIndex].m)b.classList.add('correct');
 });
 }
 save();
-const nextBtn = document.getElementById('nextQuestion');
+const nextBtn = document.getElementById('nextBtn');
 nextBtn.classList.remove('hidden');
 nextBtn.textContent = qIndex === 4 ? 'Lihat hasil →' : 'Lanjut →';
 }
 function nextQuestion(){
-if(qIndex<4){qIndex++;showQuestion();}
-else{
-quiz.innerHTML='<div class="card center"><div class="big">🏆</div><h2>Hebat! Sesi selesai!</h2><p>Kamu sudah menyelesaikan 5 soal.</p><p>Total XP: '+saved.xp+'</p><button onclick="restartQuiz()">Main lagi</button></div>';
-}
-}
+  if(qIndex<4){
+    qIndex++;
+    showQuestion();
+  }else{
+    document.getElementById('quiz').innerHTML=
+    '<div class="card center"><div class="big">🏆</div><h2>Hebat! Sesi selesai!</h2><p>Kamu sudah menyelesaikan 5 soal.</p><p>Total XP: '+saved.xp+'</p><button onclick="restartQuiz()">Main lagi</button></div>';
+  }
+
 function restartQuiz(){
-quiz.innerHTML='<div class="card"><div class="row"><b>🎯 Tebak arti kata</b><span id="questionNumber">Soal 1/5</span></div><div class="center"><div class="big" id="quizHanzi"></div><div class="pinyin" id="quizPinyin"></div><button class="secondary" onclick="speakQuiz()">🔊 Suara</button></div><p>Pilih arti yang benar:</p><div id="answers"></div><div id="feedback"></div><button id="nextQuestion" class="hidden" onclick="nextQuestion()">Lanjut →</button></div>';
-startQuiz();
+  document.getElementById('quiz').innerHTML=
+  '<div class="card"><div class="row"><b>🎯 Tebak arti kata</b><span id="questionNumber">Soal 1/5</span></div><div class="center"><div class="big" id="quizHanzi"></div><div class="pinyin" id="quizPinyin"></div><button class="secondary" onclick="speakQuiz()">🔊 Suara</button></div><p>Pilih arti yang benar:</p><div id="answers"></div><div id="feedback"></div><button id="nextBtn" class="hidden" onclick="nextQuestion()">Lanjut →</button></div>';
+  startQuiz();
 }
 function renderDictionary(){
 dictionary.innerHTML='';
