@@ -241,8 +241,9 @@ if(b.textContent===questions[qIndex].m)b.classList.add('correct');
 });
 }
 save();
-nextQuestion.classList.remove('hidden');
-nextQuestion.textContent=qIndex===4?'Lihat hasil →':'Lanjut →';
+const nextBtn = document.getElementById('nextQuestion');
+nextBtn.classList.remove('hidden');
+nextBtn.textContent = qIndex === 4 ? 'Lihat hasil →' : 'Lanjut →';
 }
 function nextQuestion(){
 if(qIndex<4){qIndex++;showQuestion();}
